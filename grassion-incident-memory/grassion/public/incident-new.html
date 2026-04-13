@@ -1,0 +1,270 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>New Incident Memory — Grassion</title>
+<link rel="icon" type="image/png" href="/img/favicon-32.png">
+<link rel="shortcut icon" href="/favicon.ico">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  *{box-sizing:border-box;margin:0;padding:0}
+  :root{
+    --navy:#0d1b2a;--navy-2:#1a2d42;
+    --teal:#00b4d8;--teal-2:#e0f7fc;
+    --green:#22c55e;--green-2:#dcfce7;
+    --red:#ef4444;--yellow:#f59e0b;
+    --text-mid:#4a6075;--text-light:#7a8fa6;
+    --border:#e2e8f0;--bg:#f6f8fb;
+    --shadow:0 4px 24px rgba(13,27,42,0.08);
+  }
+  body{font-family:'Inter',sans-serif;background:var(--bg);color:var(--navy);min-height:100vh;padding:40px 20px}
+
+  .back-link{display:inline-flex;align-items:center;gap:6px;color:var(--text-mid);font-size:13px;text-decoration:none;margin-bottom:28px;transition:color 0.15s}
+  .back-link:hover{color:var(--navy)}
+  .back-link svg{width:14px;height:14px}
+
+  .container{max-width:720px;margin:0 auto}
+
+  .header{margin-bottom:28px}
+  .header-eyebrow{font-size:11px;font-weight:700;color:var(--teal);text-transform:uppercase;letter-spacing:1px;margin-bottom:6px}
+  .header-title{font-size:26px;font-weight:700;color:var(--navy);letter-spacing:-0.5px}
+  .header-sub{font-size:14px;color:var(--text-mid);margin-top:6px;line-height:1.5}
+
+  .card{background:#fff;border:1.5px solid var(--border);border-radius:16px;padding:28px;margin-bottom:16px;box-shadow:var(--shadow)}
+
+  .form-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+  .form-group{display:flex;flex-direction:column;gap:6px}
+  .form-group.full{grid-column:1/-1}
+  .form-label{font-size:12px;font-weight:600;color:var(--navy)}
+  .form-label span{color:var(--red)}
+  .form-input{padding:10px 13px;border:1.5px solid var(--border);border-radius:9px;font-size:13px;font-family:'Inter',sans-serif;color:var(--navy);outline:none;transition:border-color 0.15s;background:#fff}
+  .form-input:focus{border-color:var(--teal)}
+  .form-select{padding:10px 13px;border:1.5px solid var(--border);border-radius:9px;font-size:13px;font-family:'Inter',sans-serif;color:var(--navy);outline:none;background:#fff;cursor:pointer;appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%237a8fa6' stroke-width='2'%3E%3Cpolyline points='6 9 12 15 18 9'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 12px center}
+  .form-select:focus{border-color:var(--teal)}
+  .form-textarea{padding:13px;border:1.5px solid var(--border);border-radius:9px;font-size:13px;font-family:'Inter',sans-serif;color:var(--navy);outline:none;resize:vertical;min-height:220px;line-height:1.6;transition:border-color 0.15s;background:#fff;width:100%}
+  .form-textarea:focus{border-color:var(--teal)}
+  .form-hint{font-size:11px;color:var(--text-light);line-height:1.4}
+
+  .textarea-box{position:relative}
+  .char-count{position:absolute;bottom:10px;right:12px;font-size:10px;color:var(--text-light)}
+
+  .tip-box{background:var(--teal-2);border:1.5px solid rgba(0,180,216,0.2);border-radius:10px;padding:13px 15px;display:flex;gap:10px;align-items:flex-start}
+  .tip-box svg{width:16px;height:16px;color:var(--teal);flex-shrink:0;margin-top:1px}
+  .tip-text{font-size:12px;color:var(--navy-2);line-height:1.5}
+  .tip-text strong{color:var(--teal)}
+
+  .btn-generate{width:100%;padding:14px;background:linear-gradient(135deg,var(--teal),#0096c7);color:#fff;border:none;border-radius:11px;font-size:15px;font-weight:700;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:10px;font-family:'Inter',sans-serif;transition:opacity 0.15s;letter-spacing:-0.2px}
+  .btn-generate:hover:not(:disabled){opacity:0.88}
+  .btn-generate:disabled{opacity:0.55;cursor:not-allowed}
+  .spin{width:18px;height:18px;border:2px solid rgba(255,255,255,0.3);border-top-color:#fff;border-radius:50%;animation:spin 0.7s linear infinite}
+  @keyframes spin{to{transform:rotate(360deg)}}
+
+  .btn-sec{padding:10px 18px;background:#fff;color:var(--text-mid);border:1.5px solid var(--border);border-radius:9px;font-size:13px;font-weight:500;cursor:pointer;font-family:'Inter',sans-serif;text-decoration:none;display:inline-flex;align-items:center;gap:6px;transition:all 0.15s}
+  .btn-sec:hover{border-color:var(--navy);color:var(--navy)}
+
+  .error-box{background:var(--red-2,#fee2e2);border:1.5px solid rgba(239,68,68,0.3);border-radius:10px;padding:13px 15px;font-size:13px;color:var(--red);display:none;margin-bottom:12px}
+  .error-box.show{display:block}
+
+  /* GENERATING STATE OVERLAY */
+  .generating-overlay{position:fixed;inset:0;background:rgba(13,27,42,0.5);z-index:1000;display:none;align-items:center;justify-content:center;backdrop-filter:blur(4px)}
+  .generating-overlay.show{display:flex}
+  .gen-card{background:#fff;border-radius:20px;padding:36px 40px;text-align:center;max-width:380px;width:90%;box-shadow:0 32px 80px rgba(13,27,42,0.3)}
+  .gen-spinner{width:48px;height:48px;border:3px solid var(--teal-2);border-top-color:var(--teal);border-radius:50%;animation:spin 0.8s linear infinite;margin:0 auto 18px}
+  .gen-title{font-size:17px;font-weight:700;color:var(--navy);margin-bottom:6px}
+  .gen-sub{font-size:13px;color:var(--text-light);line-height:1.5}
+  .gen-steps{margin-top:16px;text-align:left}
+  .gen-step{display:flex;align-items:center;gap:10px;padding:6px 0;font-size:12px;color:var(--text-mid)}
+  .gen-step.done{color:var(--green)}
+  .gen-step-dot{width:8px;height:8px;border-radius:50%;background:var(--border);flex-shrink:0;transition:background 0.3s}
+  .gen-step.done .gen-step-dot{background:var(--green)}
+  .gen-step.active .gen-step-dot{background:var(--teal);animation:pulse 1s infinite}
+  @keyframes pulse{0%,100%{opacity:1}50%{opacity:0.4}}
+
+  @media(max-width:600px){.form-grid{grid-template-columns:1fr}.container{max-width:100%}}
+</style>
+</head>
+<body>
+
+<div class="container">
+  <a href="/incidents" class="back-link">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="15 18 9 12 15 6"/></svg>
+    Back to Incidents
+  </a>
+
+  <div class="header">
+    <div class="header-eyebrow">Incident Memory</div>
+    <div class="header-title">Turn this incident into lasting knowledge</div>
+    <div class="header-sub">Paste the raw details from Slack, Zoom transcript, or your notes. Grassion generates a clean, searchable memory page in 30 seconds.</div>
+  </div>
+
+  <!-- TIP BOX -->
+  <div class="tip-box" style="margin-bottom:20px">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+    <div class="tip-text"><strong>What to paste:</strong> Slack thread export, Zoom meeting transcript, rough timeline notes, Jira ticket description, or even a quick brain dump of what happened. The more context, the better the memory.</div>
+  </div>
+
+  <div id="errorBox" class="error-box"></div>
+
+  <form id="incidentForm" onsubmit="handleSubmit(event)">
+    <!-- METADATA CARD -->
+    <div class="card">
+      <div class="form-grid">
+        <div class="form-group full">
+          <label class="form-label">Incident Title <span>*</span></label>
+          <input type="text" class="form-input" id="title" placeholder="e.g. Payments DB outage — auth latency spike" required>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Severity <span>*</span></label>
+          <select class="form-select" id="severity">
+            <option value="P1">P1 — Critical (revenue/data impact)</option>
+            <option value="P2" selected>P2 — High (major degradation)</option>
+            <option value="P3">P3 — Medium (partial/minor impact)</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Service / System</label>
+          <input type="text" class="form-input" id="service" placeholder="e.g. payments-service, auth-api">
+        </div>
+        <div class="form-group full">
+          <label class="form-label">Incident Date &amp; Time</label>
+          <input type="datetime-local" class="form-input" id="incidentDate">
+          <span class="form-hint">Leave blank to use current time</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- RAW TEXT CARD -->
+    <div class="card">
+      <div class="form-group full">
+        <label class="form-label">Raw Incident Text <span>*</span></label>
+        <div class="textarea-box">
+          <textarea class="form-textarea" id="rawText" placeholder="Paste everything here — Slack export, notes, timeline, logs, whatever you have.
+
+Example:
+10:32 PM — First alert: payments latency > 5s
+10:34 PM — DB CPU at 100%, slow_query_log showing migration stuck
+10:41 PM — Rolled back migration #204 on payments-db
+10:48 PM — Latency back to normal
+10:55 PM — Root cause: new index on orders table caused table lock under high write volume
+11:05 PM — Resolved. Wrote postmortem draft in Notion..." oninput="updateCharCount()" required></textarea>
+          <div class="char-count" id="charCount">0 / 12000</div>
+        </div>
+        <span class="form-hint">Min 20 characters. More detail = better memory. Paste as much as you have.</span>
+      </div>
+    </div>
+
+    <!-- ACTIONS -->
+    <div style="display:flex;align-items:center;gap:12px">
+      <button type="submit" class="btn-generate" id="generateBtn">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="18" height="18"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
+        Generate Incident Memory
+      </button>
+      <a href="/incidents" class="btn-sec">Cancel</a>
+    </div>
+  </form>
+</div>
+
+<!-- GENERATING OVERLAY -->
+<div class="generating-overlay" id="generatingOverlay">
+  <div class="gen-card">
+    <div class="gen-spinner"></div>
+    <div class="gen-title">Generating Incident Memory</div>
+    <div class="gen-sub">AI is analyzing your incident and extracting structured knowledge...</div>
+    <div class="gen-steps">
+      <div class="gen-step active" id="step1"><div class="gen-step-dot"></div>Parsing incident text</div>
+      <div class="gen-step" id="step2"><div class="gen-step-dot"></div>Extracting root cause</div>
+      <div class="gen-step" id="step3"><div class="gen-step-dot"></div>Generating Never-Again rules</div>
+      <div class="gen-step" id="step4"><div class="gen-step-dot"></div>Saving to your incident library</div>
+    </div>
+  </div>
+</div>
+
+<script>
+// Set default date to now
+var now = new Date();
+var offset = now.getTimezoneOffset() * 60000;
+var localISO = new Date(now - offset).toISOString().slice(0,16);
+document.getElementById('incidentDate').value = localISO;
+
+function updateCharCount(){
+  var len = document.getElementById('rawText').value.length;
+  var el = document.getElementById('charCount');
+  el.textContent = len.toLocaleString() + ' / 12,000';
+  el.style.color = len > 11000 ? 'var(--yellow)' : 'var(--text-light)';
+}
+
+function showError(msg){
+  var el = document.getElementById('errorBox');
+  el.textContent = msg;
+  el.className = 'error-box show';
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+
+var stepTimer = null;
+function animateSteps(){
+  var steps = ['step1','step2','step3','step4'];
+  var i = 0;
+  function next(){
+    if(i > 0) document.getElementById(steps[i-1]).className='gen-step done';
+    if(i < steps.length){
+      document.getElementById(steps[i]).className='gen-step active';
+      i++;
+      stepTimer = setTimeout(next, 1800);
+    }
+  }
+  next();
+}
+
+async function handleSubmit(e){
+  e.preventDefault();
+
+  var title    = document.getElementById('title').value.trim();
+  var severity = document.getElementById('severity').value;
+  var service  = document.getElementById('service').value.trim();
+  var dateVal  = document.getElementById('incidentDate').value;
+  var rawText  = document.getElementById('rawText').value.trim();
+
+  if(!title){ showError('Please enter an incident title.'); return; }
+  if(rawText.length < 20){ showError('Please paste at least 20 characters of incident text.'); return; }
+
+  document.getElementById('generateBtn').disabled = true;
+  document.getElementById('generatingOverlay').className = 'generating-overlay show';
+  animateSteps();
+
+  try{
+    var resp = await fetch('/api/incidents', {
+      method: 'POST',
+      credentials: 'include',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        title, severity, service,
+        incident_date: dateVal ? new Date(dateVal).toISOString() : null,
+        raw_text: rawText
+      })
+    });
+
+    var data = await resp.json();
+
+    if(!resp.ok || !data.success){
+      clearTimeout(stepTimer);
+      document.getElementById('generatingOverlay').className = 'generating-overlay';
+      document.getElementById('generateBtn').disabled = false;
+      showError(data.error || 'Failed to generate incident memory. Please try again.');
+      return;
+    }
+
+    // Success — redirect to the incident detail page
+    window.location.href = '/incidents/' + data.id;
+
+  } catch(err){
+    clearTimeout(stepTimer);
+    document.getElementById('generatingOverlay').className = 'generating-overlay';
+    document.getElementById('generateBtn').disabled = false;
+    showError('Network error: ' + err.message);
+  }
+}
+</script>
+</body>
+</html>

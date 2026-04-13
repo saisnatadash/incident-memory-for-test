@@ -1,0 +1,78 @@
+<!-- ============================================================
+  DASHBOARD.HTML PATCH
+  Find the sidebar nav section in your existing dashboard.html
+  and add the Incidents nav item BEFORE the "Code Guardian" item.
+  
+  FIND THIS in dashboard.html (the existing nav item for Code Guardian):
+     onclick="showPane('guardian')"
+  
+  ADD THIS BLOCK BEFORE IT:
+================================================================ -->
+
+<div class="sb-section">Incident Memory</div>
+<a href="/incidents" class="ni" style="text-decoration:none">
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+    <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/>
+    <line x1="12" y1="9" x2="12" y2="13"/>
+    <line x1="12" y1="17" x2="12.01" y2="17"/>
+  </svg>
+  Incident Memory
+</a>
+
+
+<!-- ============================================================
+  ALSO: Add a quick widget to your dashboard home/overview pane.
+  Find a good spot in your overview section and add this card:
+================================================================ -->
+
+<div style="background:#fff;border:1.5px solid var(--border);border-radius:14px;padding:18px 20px;margin-bottom:14px">
+  <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px">
+    <div>
+      <div style="font-size:13px;font-weight:700;color:var(--navy)">Incident Memory</div>
+      <div style="font-size:11px;color:var(--text-light);margin-top:2px">Turn outages into searchable knowledge</div>
+    </div>
+    <a href="/incidents/new" style="padding:7px 13px;background:var(--teal);color:#fff;border-radius:8px;font-size:12px;font-weight:600;text-decoration:none;display:flex;align-items:center;gap:5px">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" width="12" height="12"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+      New Memory
+    </a>
+  </div>
+  <div style="display:flex;gap:10px" id="dashIncidentStats">
+    <div style="flex:1;background:var(--bg);border-radius:8px;padding:10px;text-align:center">
+      <div style="font-size:18px;font-weight:700;color:var(--navy)" id="dashTotalInc">-</div>
+      <div style="font-size:10px;color:var(--text-light);margin-top:2px">Total Incidents</div>
+    </div>
+    <div style="flex:1;background:var(--red-2,#fee2e2);border-radius:8px;padding:10px;text-align:center">
+      <div style="font-size:18px;font-weight:700;color:var(--red)" id="dashP1Inc">-</div>
+      <div style="font-size:10px;color:var(--red);margin-top:2px;opacity:0.7">P1 Critical</div>
+    </div>
+    <div style="flex:1;background:var(--green-2,#dcfce7);border-radius:8px;padding:10px;text-align:center">
+      <div style="font-size:18px;font-weight:700;color:var(--green)" id="dashResolvedInc">-</div>
+      <div style="font-size:10px;color:var(--green);margin-top:2px;opacity:0.7">Resolved</div>
+    </div>
+  </div>
+  <a href="/incidents" style="display:block;text-align:center;margin-top:10px;font-size:12px;color:var(--teal);text-decoration:none;font-weight:500">View all incidents</a>
+</div>
+
+<!-- ============================================================
+  ADD THIS SCRIPT to your dashboard.html's <script> section
+  to load the incident stats widget:
+================================================================ -->
+<script>
+// Add this to your existing dashboard init function or call it separately
+async function loadDashIncidentStats() {
+  try {
+    var r = await fetch('/api/incidents/stats/overview', { credentials: 'include' });
+    var d = await r.json();
+    document.getElementById('dashTotalInc').textContent = d.total || 0;
+    document.getElementById('dashP1Inc').textContent = d.by_severity?.P1 || 0;
+    // resolved count - approximation
+    var resolved = (d.total || 0) - ((d.by_severity?.P1 || 0) + (d.by_severity?.P2 || 0));
+    document.getElementById('dashResolvedInc').textContent = Math.max(0, resolved);
+  } catch(e) {
+    document.getElementById('dashTotalInc').textContent = '0';
+    document.getElementById('dashP1Inc').textContent = '0';
+    document.getElementById('dashResolvedInc').textContent = '0';
+  }
+}
+// Call it: loadDashIncidentStats();
+</script>

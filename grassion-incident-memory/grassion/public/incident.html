@@ -1,0 +1,471 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Incident Memory — Grassion</title>
+<link rel="icon" type="image/png" href="/img/favicon-32.png">
+<link rel="shortcut icon" href="/favicon.ico">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  *{box-sizing:border-box;margin:0;padding:0}
+  :root{
+    --navy:#0d1b2a;--navy-2:#1a2d42;--navy-3:#243b53;
+    --teal:#00b4d8;--teal-2:#e0f7fc;
+    --green:#22c55e;--green-2:#dcfce7;
+    --red:#ef4444;--red-2:#fee2e2;
+    --yellow:#f59e0b;--yellow-2:#fef3c7;
+    --purple:#8b5cf6;--purple-2:#ede9fe;
+    --text-mid:#4a6075;--text-light:#7a8fa6;
+    --border:#e2e8f0;--bg:#f6f8fb;
+    --shadow:0 4px 24px rgba(13,27,42,0.08);
+  }
+  body{font-family:'Inter',sans-serif;background:var(--bg);color:var(--navy);min-height:100vh}
+
+  /* TOPBAR */
+  .topbar{background:#fff;border-bottom:1.5px solid var(--border);padding:14px 32px;display:flex;align-items:center;justify-content:space-between;gap:16px;position:sticky;top:0;z-index:50}
+  .tb-left{display:flex;align-items:center;gap:14px}
+  .back-link{display:inline-flex;align-items:center;gap:5px;color:var(--text-mid);font-size:13px;text-decoration:none;transition:color 0.15s}
+  .back-link:hover{color:var(--navy)}
+  .back-link svg{width:14px;height:14px}
+  .tb-divider{color:var(--border)}
+  .tb-title{font-size:14px;font-weight:600;color:var(--navy);max-width:400px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .tb-right{display:flex;align-items:center;gap:10px}
+  .btn-sm{padding:7px 13px;border-radius:8px;font-size:12px;font-weight:600;cursor:pointer;font-family:'Inter',sans-serif;display:flex;align-items:center;gap:5px;transition:all 0.15s;text-decoration:none}
+  .btn-teal{background:var(--teal);color:#fff;border:none}
+  .btn-teal:hover{opacity:0.85}
+  .btn-ghost{background:#fff;color:var(--text-mid);border:1.5px solid var(--border)}
+  .btn-ghost:hover{border-color:var(--navy);color:var(--navy)}
+  .btn-red{background:var(--red-2);color:var(--red);border:none}
+  .btn-red:hover{background:#fecaca}
+
+  /* CONTENT */
+  .content{max-width:860px;margin:0 auto;padding:32px 24px 60px}
+
+  /* INCIDENT HEADER */
+  .inc-header{margin-bottom:28px}
+  .inc-meta-row{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:12px}
+  .sev-badge{padding:4px 10px;border-radius:6px;font-size:11px;font-weight:800;letter-spacing:0.5px}
+  .sev-P1{background:var(--red-2);color:var(--red)}
+  .sev-P2{background:var(--yellow-2);color:var(--yellow)}
+  .sev-P3{background:var(--green-2);color:var(--green)}
+  .meta-chip{padding:4px 10px;background:#fff;border:1.5px solid var(--border);border-radius:6px;font-size:11px;font-weight:500;color:var(--text-mid);display:flex;align-items:center;gap:4px}
+  .meta-chip svg{width:11px;height:11px}
+  .inc-title{font-size:24px;font-weight:700;color:var(--navy);letter-spacing:-0.4px;line-height:1.3;margin-bottom:10px}
+  .status-row{display:flex;align-items:center;gap:12px}
+  .status-pill{padding:5px 11px;border-radius:20px;font-size:11px;font-weight:700;display:flex;align-items:center;gap:5px;cursor:pointer;border:none;font-family:'Inter',sans-serif}
+  .status-open{background:var(--yellow-2);color:var(--yellow)}
+  .status-resolved{background:var(--green-2);color:var(--green)}
+  .ai-badge{padding:3px 8px;background:var(--purple-2);color:var(--purple);border-radius:5px;font-size:10px;font-weight:700;display:flex;align-items:center;gap:4px}
+
+  /* MEMORY SECTIONS */
+  .section-grid{display:grid;gap:14px}
+  .mem-card{background:#fff;border:1.5px solid var(--border);border-radius:14px;padding:20px 22px}
+  .mem-card-head{display:flex;align-items:center;gap:10px;margin-bottom:14px}
+  .mem-icon{width:32px;height:32px;border-radius:8px;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+  .mem-card-title{font-size:13px;font-weight:700;color:var(--navy);text-transform:uppercase;letter-spacing:0.5px}
+  .mem-card-sub{font-size:11px;color:var(--text-light);margin-top:1px}
+
+  /* Summary */
+  .summary-list{list-style:none;display:flex;flex-direction:column;gap:8px}
+  .summary-list li{display:flex;gap:10px;font-size:14px;color:var(--text-mid);line-height:1.5}
+  .summary-list li::before{content:'';width:6px;height:6px;border-radius:50%;background:var(--teal);flex-shrink:0;margin-top:6px}
+
+  /* Impact */
+  .impact-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+  .impact-item{background:var(--bg);border-radius:8px;padding:11px 13px}
+  .impact-label{font-size:10px;font-weight:700;color:var(--text-light);text-transform:uppercase;letter-spacing:0.5px;margin-bottom:4px}
+  .impact-val{font-size:13px;font-weight:600;color:var(--navy);line-height:1.4}
+
+  /* Root cause */
+  .rc-desc{font-size:14px;color:var(--navy);font-weight:500;line-height:1.5;margin-bottom:10px}
+  .rc-tech{font-size:13px;color:var(--text-mid);line-height:1.6;background:var(--bg);border-radius:8px;padding:11px 13px;font-family:'SF Mono','Fira Code',monospace}
+
+  /* Fix */
+  .fix-desc{font-size:14px;color:var(--navy);line-height:1.5;margin-bottom:12px}
+  .follow-up-list{display:flex;flex-direction:column;gap:6px}
+  .follow-up-item{display:flex;gap:8px;font-size:13px;color:var(--text-mid);line-height:1.4}
+  .follow-up-item::before{content:'→';color:var(--teal);font-weight:700;flex-shrink:0}
+
+  /* Never Again */
+  .never-list{display:flex;flex-direction:column;gap:10px}
+  .never-item{display:flex;gap:12px;align-items:flex-start;padding:12px 14px;background:linear-gradient(135deg,#fff8f0,#fff);border:1.5px solid rgba(245,158,11,0.2);border-radius:10px}
+  .never-num{width:22px;height:22px;border-radius:50%;background:var(--yellow-2);color:var(--yellow);font-size:11px;font-weight:800;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+  .never-text{font-size:13px;color:var(--navy);font-weight:500;line-height:1.5}
+
+  /* Timeline */
+  .timeline-list{display:flex;flex-direction:column;gap:0}
+  .tl-item{display:flex;gap:14px;position:relative}
+  .tl-item:not(:last-child)::after{content:'';position:absolute;left:19px;top:28px;bottom:-4px;width:1.5px;background:var(--border)}
+  .tl-dot{width:16px;height:16px;border-radius:50%;background:var(--teal-2);border:2px solid var(--teal);flex-shrink:0;margin-top:4px}
+  .tl-content{padding-bottom:16px;flex:1}
+  .tl-time{font-size:11px;font-weight:700;color:var(--teal);margin-bottom:2px}
+  .tl-event{font-size:13px;color:var(--text-mid);line-height:1.4}
+
+  /* Tags */
+  .tags-row{display:flex;gap:6px;flex-wrap:wrap}
+  .tag{padding:3px 9px;background:var(--teal-2);color:var(--teal);border-radius:5px;font-size:11px;font-weight:600}
+
+  /* Related PRs */
+  .pr-list{display:flex;flex-direction:column;gap:8px}
+  .pr-item{display:flex;align-items:flex-start;gap:12px;padding:12px 14px;border:1.5px solid var(--border);border-radius:10px;background:#fff}
+  .pr-risk-badge{padding:3px 8px;border-radius:5px;font-size:10px;font-weight:800;flex-shrink:0;margin-top:1px}
+  .pr-risk-high{background:var(--red-2);color:var(--red)}
+  .pr-risk-medium{background:var(--yellow-2);color:var(--yellow)}
+  .pr-risk-low{background:var(--green-2);color:var(--green)}
+  .pr-risk-unknown{background:var(--bg);color:var(--text-light)}
+  .pr-body{flex:1;min-width:0}
+  .pr-title-text{font-size:13px;font-weight:600;color:var(--navy);margin-bottom:3px}
+  .pr-reasons{font-size:11px;color:var(--text-mid);line-height:1.4}
+  .pr-meta{font-size:10px;color:var(--text-light);margin-top:3px}
+  .pr-url-link{font-size:12px;color:var(--teal);text-decoration:none;flex-shrink:0;margin-top:2px}
+  .pr-url-link:hover{text-decoration:underline}
+
+  /* Link PR form */
+  .link-pr-form{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+  .link-pr-input{flex:1;min-width:200px;padding:9px 12px;border:1.5px solid var(--border);border-radius:8px;font-size:12px;font-family:'Inter',sans-serif;color:var(--navy);outline:none}
+  .link-pr-input:focus{border-color:var(--teal)}
+  .link-pr-btn{padding:9px 14px;background:var(--teal);color:#fff;border:none;border-radius:8px;font-size:12px;font-weight:600;cursor:pointer;font-family:'Inter',sans-serif}
+
+  /* Raw text toggle */
+  .raw-toggle{display:flex;align-items:center;gap:6px;color:var(--text-mid);font-size:12px;cursor:pointer;background:none;border:none;font-family:'Inter',sans-serif;padding:0}
+  .raw-toggle:hover{color:var(--navy)}
+  .raw-text-content{font-size:12px;color:var(--text-mid);line-height:1.6;background:var(--bg);border-radius:8px;padding:13px;white-space:pre-wrap;max-height:300px;overflow-y:auto;margin-top:10px;display:none;font-family:'SF Mono','Fira Code',monospace;border:1px solid var(--border)}
+  .raw-text-content.show{display:block}
+
+  /* Toast */
+  #toast{position:fixed;bottom:24px;right:24px;padding:11px 18px;border-radius:9px;font-size:13px;font-weight:500;z-index:9999;color:#fff;box-shadow:0 8px 32px rgba(13,27,42,0.2);display:none}
+
+  /* Loading / error */
+  .loading-page{display:flex;align-items:center;justify-content:center;min-height:60vh;gap:10px;color:var(--text-light);font-size:13px}
+  .spin{width:18px;height:18px;border:2px solid var(--border);border-top-color:var(--teal);border-radius:50%;animation:spin 0.7s linear infinite}
+  @keyframes spin{to{transform:rotate(360deg)}}
+
+  @media(max-width:600px){.impact-grid{grid-template-columns:1fr}.tb-title{display:none}.content{padding:20px 14px 40px}}
+</style>
+</head>
+<body>
+
+<!-- TOPBAR -->
+<div class="topbar">
+  <div class="tb-left">
+    <a href="/incidents" class="back-link">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="15 18 9 12 15 6"/></svg>
+      Incidents
+    </a>
+    <span class="tb-divider">/</span>
+    <span class="tb-title" id="tbTitle">Loading...</span>
+  </div>
+  <div class="tb-right">
+    <button class="btn-sm btn-ghost" onclick="copyLink()">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="13" height="13"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>
+      Copy Link
+    </button>
+    <button class="btn-sm btn-ghost" id="regenBtn" onclick="regenerate()" style="display:none">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="13" height="13"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg>
+      Regenerate
+    </button>
+    <button class="btn-sm btn-red" id="deleteBtn" onclick="deleteIncident()" style="display:none">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="13" height="13"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/></svg>
+      Delete
+    </button>
+  </div>
+</div>
+
+<!-- CONTENT -->
+<div class="content" id="content">
+  <div class="loading-page"><div class="spin"></div>Loading incident memory...</div>
+</div>
+
+<div id="toast"></div>
+
+<script>
+function esc(s){ return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+
+function incidentId(){
+  var parts = window.location.pathname.split('/');
+  return parts[parts.length-1];
+}
+
+function formatDate(dateStr){
+  return new Date(dateStr).toLocaleDateString('en-IN',{day:'2-digit',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit'});
+}
+
+function toast(msg, type){
+  var el = document.getElementById('toast');
+  el.textContent = msg;
+  el.style.background = type==='error' ? 'var(--red)' : type==='warn' ? 'var(--yellow)' : 'var(--green)';
+  el.style.display = 'block';
+  setTimeout(function(){ el.style.display='none'; }, 3000);
+}
+
+function copyLink(){
+  navigator.clipboard.writeText(window.location.href).then(function(){
+    toast('Link copied to clipboard');
+  });
+}
+
+async function regenerate(){
+  if(!confirm('Regenerate this incident memory from the original text? The current AI summary will be overwritten.')) return;
+  var btn = document.getElementById('regenBtn');
+  btn.disabled = true;
+  btn.textContent = 'Regenerating...';
+  try{
+    var r = await fetch('/api/incidents/'+incidentId()+'/regenerate',{method:'POST',credentials:'include'});
+    var d = await r.json();
+    if(d.success){ toast('Regenerated successfully'); setTimeout(function(){ window.location.reload(); }, 800); }
+    else{ toast(d.error||'Failed', 'error'); }
+  }catch(e){ toast(e.message,'error'); }
+  btn.disabled = false;
+  btn.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="13" height="13"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg> Regenerate';
+}
+
+async function toggleStatus(){
+  var current = document.getElementById('statusPill').dataset.status;
+  var next = current === 'open' ? 'resolved' : 'open';
+  try{
+    await fetch('/api/incidents/'+incidentId(),{method:'PATCH',credentials:'include',headers:{'Content-Type':'application/json'},body:JSON.stringify({status:next})});
+    var pill = document.getElementById('statusPill');
+    pill.dataset.status = next;
+    pill.className = 'status-pill status-'+next;
+    pill.innerHTML = '<span style="width:7px;height:7px;border-radius:50%;background:currentColor;display:inline-block"></span> '+next;
+    toast('Status updated to '+next);
+  }catch(e){ toast(e.message,'error'); }
+}
+
+async function deleteIncident(){
+  if(!confirm('Delete this incident memory? This cannot be undone.')) return;
+  try{
+    var r = await fetch('/api/incidents/'+incidentId(),{method:'DELETE',credentials:'include'});
+    var d = await r.json();
+    if(d.success){ toast('Incident deleted'); setTimeout(function(){ window.location.href='/incidents'; },800); }
+    else{ toast(d.error||'Failed','error'); }
+  }catch(e){ toast(e.message,'error'); }
+}
+
+async function linkPR(){
+  var urlInput = document.getElementById('prUrlInput');
+  var titleInput = document.getElementById('prTitleInput');
+  var url = urlInput.value.trim();
+  if(!url){ toast('Enter a PR URL','warn'); return; }
+  var prMatch = url.match(/github\.com\/[^/]+\/[^/]+\/pull\/(\d+)/);
+  if(!prMatch){ toast('Not a valid GitHub PR URL','warn'); return; }
+  try{
+    var r = await fetch('/api/incidents/'+incidentId()+'/link-pr',{
+      method:'POST',credentials:'include',
+      headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({pr_url:url, pr_title:titleInput.value.trim()||'PR #'+prMatch[1]})
+    });
+    var d = await r.json();
+    if(d.success){ toast('PR linked'); urlInput.value=''; titleInput.value=''; loadIncident(); }
+    else{ toast(d.error||'Failed','error'); }
+  }catch(e){ toast(e.message,'error'); }
+}
+
+async function unlinkPR(linkId){
+  if(!confirm('Remove this PR link?')) return;
+  try{
+    await fetch('/api/incidents/'+incidentId()+'/link-pr/'+linkId,{method:'DELETE',credentials:'include'});
+    toast('PR unlinked');
+    loadIncident();
+  }catch(e){ toast(e.message,'error'); }
+}
+
+function toggleRaw(){
+  var el = document.getElementById('rawContent');
+  var btn = document.getElementById('rawToggleBtn');
+  if(el.classList.contains('show')){
+    el.classList.remove('show');
+    btn.textContent = 'Show raw text';
+  } else {
+    el.classList.add('show');
+    btn.textContent = 'Hide raw text';
+  }
+}
+
+async function loadIncident(){
+  try{
+    var r = await fetch('/api/incidents/'+incidentId(),{credentials:'include'});
+    if(r.status===404){ document.getElementById('content').innerHTML='<div style="text-align:center;padding:60px;color:var(--text-light)">Incident not found. <a href="/incidents" style="color:var(--teal)">Back to list</a></div>'; return; }
+    var d = await r.json();
+    renderIncident(d.incident, d.linked_prs||[]);
+  }catch(e){
+    document.getElementById('content').innerHTML='<div style="text-align:center;padding:60px;color:var(--red)">Failed to load incident: '+esc(e.message)+'</div>';
+  }
+}
+
+function renderIncident(inc, prs){
+  document.title = esc(inc.title) + ' — Grassion';
+  document.getElementById('tbTitle').textContent = inc.title;
+  document.getElementById('regenBtn').style.display='flex';
+  document.getElementById('deleteBtn').style.display='flex';
+
+  var summary = safe(inc.summary,[]);
+  var impact  = safe(inc.impact,{});
+  var rc      = safe(inc.root_cause,{});
+  var fix     = safe(inc.fix,{});
+  var rules   = safe(inc.never_again_rules,[]);
+  var tl      = safe(inc.timeline,[]);
+  var tags    = Array.isArray(inc.tags) ? inc.tags : [];
+
+  var followUps = Array.isArray(fix.follow_up_actions) ? fix.follow_up_actions : [];
+
+  document.getElementById('content').innerHTML = [
+    // INCIDENT HEADER
+    '<div class="inc-header">',
+      '<div class="inc-meta-row">',
+        '<span class="sev-badge sev-'+esc(inc.severity)+'">'+esc(inc.severity)+'</span>',
+        (inc.service?'<span class="meta-chip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="3" width="20" height="14" rx="2"/></svg>'+esc(inc.service)+'</span>':''),
+        '<span class="meta-chip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>'+formatDate(inc.incident_date)+'</span>',
+        (inc.created_by_name?'<span class="meta-chip">by '+esc(inc.created_by_name)+'</span>':''),
+      '</div>',
+      '<h1 class="inc-title">'+esc(inc.title)+'</h1>',
+      '<div class="status-row">',
+        '<button id="statusPill" class="status-pill status-'+(inc.status||'open')+'" data-status="'+(inc.status||'open')+'" onclick="toggleStatus()">',
+          '<span style="width:7px;height:7px;border-radius:50%;background:currentColor;display:inline-block"></span> '+(inc.status||'open'),
+        '</button>',
+        (inc.ai_generated?'<span class="ai-badge"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="11" height="11"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>AI Generated</span>':''),
+      '</div>',
+    '</div>',
+
+    '<div class="section-grid">',
+
+    // SUMMARY
+    summary.length ? [
+      '<div class="mem-card">',
+        '<div class="mem-card-head">',
+          '<div class="mem-icon" style="background:#e0f7fc"><svg viewBox="0 0 24 24" fill="none" stroke="var(--teal)" stroke-width="2" width="16" height="16"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg></div>',
+          '<div><div class="mem-card-title">Summary</div><div class="mem-card-sub">What happened</div></div>',
+        '</div>',
+        '<ul class="summary-list">',
+          summary.map(function(s){ return '<li>'+esc(s)+'</li>'; }).join(''),
+        '</ul>',
+      '</div>'
+    ].join('') : '',
+
+    // IMPACT
+    (impact.description || impact.duration || impact.affected_users) ? [
+      '<div class="mem-card">',
+        '<div class="mem-card-head">',
+          '<div class="mem-icon" style="background:var(--red-2)"><svg viewBox="0 0 24 24" fill="none" stroke="var(--red)" stroke-width="2" width="16" height="16"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg></div>',
+          '<div><div class="mem-card-title">Impact</div><div class="mem-card-sub">Who was affected</div></div>',
+        '</div>',
+        '<div class="impact-grid">',
+          '<div class="impact-item"><div class="impact-label">What Broke</div><div class="impact-val">'+esc(impact.description||'N/A')+'</div></div>',
+          '<div class="impact-item"><div class="impact-label">Duration</div><div class="impact-val">'+esc(impact.duration||'Unknown')+'</div></div>',
+          '<div class="impact-item"><div class="impact-label">Affected Users</div><div class="impact-val">'+esc(impact.affected_users||'Unknown')+'</div></div>',
+        '</div>',
+      '</div>'
+    ].join('') : '',
+
+    // ROOT CAUSE
+    rc.description ? [
+      '<div class="mem-card">',
+        '<div class="mem-card-head">',
+          '<div class="mem-icon" style="background:var(--yellow-2)"><svg viewBox="0 0 24 24" fill="none" stroke="var(--yellow)" stroke-width="2" width="16" height="16"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg></div>',
+          '<div><div class="mem-card-title">Root Cause</div><div class="mem-card-sub">Why it happened</div></div>',
+        '</div>',
+        '<div class="rc-desc">'+esc(rc.description)+'</div>',
+        (rc.technical_details?'<div class="rc-tech">'+esc(rc.technical_details)+'</div>':''),
+      '</div>'
+    ].join('') : '',
+
+    // FIX
+    fix.description ? [
+      '<div class="mem-card">',
+        '<div class="mem-card-head">',
+          '<div class="mem-icon" style="background:var(--green-2)"><svg viewBox="0 0 24 24" fill="none" stroke="var(--green)" stroke-width="2" width="16" height="16"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg></div>',
+          '<div><div class="mem-card-title">Fix Applied</div><div class="mem-card-sub">How it was resolved</div></div>',
+        '</div>',
+        '<div class="fix-desc">'+esc(fix.description)+'</div>',
+        (followUps.length?'<div class="follow-up-list">'+followUps.map(function(a){return '<div class="follow-up-item">'+esc(a)+'</div>';}).join('')+'</div>':''),
+      '</div>'
+    ].join('') : '',
+
+    // NEVER AGAIN
+    rules.filter(Boolean).length ? [
+      '<div class="mem-card">',
+        '<div class="mem-card-head">',
+          '<div class="mem-icon" style="background:var(--purple-2)"><svg viewBox="0 0 24 24" fill="none" stroke="var(--purple)" stroke-width="2" width="16" height="16"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg></div>',
+          '<div><div class="mem-card-title">Never Again Rules</div><div class="mem-card-sub">How to prevent this</div></div>',
+        '</div>',
+        '<div class="never-list">',
+          rules.filter(Boolean).map(function(r,i){ return '<div class="never-item"><div class="never-num">'+(i+1)+'</div><div class="never-text">'+esc(r)+'</div></div>'; }).join(''),
+        '</div>',
+      '</div>'
+    ].join('') : '',
+
+    // TIMELINE
+    tl.length ? [
+      '<div class="mem-card">',
+        '<div class="mem-card-head">',
+          '<div class="mem-icon" style="background:var(--teal-2)"><svg viewBox="0 0 24 24" fill="none" stroke="var(--teal)" stroke-width="2" width="16" height="16"><line x1="12" y1="2" x2="12" y2="6"/><line x1="12" y1="18" x2="12" y2="22"/><line x1="4.93" y1="4.93" x2="7.76" y2="7.76"/><line x1="16.24" y1="16.24" x2="19.07" y2="19.07"/><line x1="2" y1="12" x2="6" y2="12"/><line x1="18" y1="12" x2="22" y2="12"/><line x1="4.93" y1="19.07" x2="7.76" y2="16.24"/><line x1="16.24" y1="7.76" x2="19.07" y2="4.93"/></svg></div>',
+          '<div><div class="mem-card-title">Timeline</div><div class="mem-card-sub">Sequence of events</div></div>',
+        '</div>',
+        '<div class="timeline-list">',
+          tl.map(function(t){ return '<div class="tl-item"><div class="tl-dot"></div><div class="tl-content"><div class="tl-time">'+esc(t.time||'')+'</div><div class="tl-event">'+esc(t.event||'')+'</div></div></div>'; }).join(''),
+        '</div>',
+      '</div>'
+    ].join('') : '',
+
+    // RELATED PRs
+    '<div class="mem-card">',
+      '<div class="mem-card-head">',
+        '<div class="mem-icon" style="background:#f0f0ff"><svg viewBox="0 0 24 24" fill="none" stroke="var(--purple)" stroke-width="2" width="16" height="16"><circle cx="18" cy="18" r="3"/><circle cx="6" cy="6" r="3"/><path d="M6 21V9a9 9 0 0 0 9 9"/></svg></div>',
+        '<div><div class="mem-card-title">Risky Changes</div><div class="mem-card-sub">Related pull requests</div></div>',
+      '</div>',
+      (prs.length ?
+        '<div class="pr-list">'+prs.map(function(p){
+          var riskClass = 'pr-risk-'+(p.risk_level||'unknown');
+          var reasons = Array.isArray(p.risk_reasons) ? p.risk_reasons : [];
+          return '<div class="pr-item">'
+            +'<span class="pr-risk-badge '+riskClass+'">'+(p.risk_level||'?').toUpperCase()+'</span>'
+            +'<div class="pr-body">'
+              +'<div class="pr-title-text">'+esc(p.pr_title||'PR link')+'</div>'
+              +(reasons.length?'<div class="pr-reasons">'+reasons.map(esc).join(' · ')+'</div>':'')
+              +(p.author?'<div class="pr-meta">by '+esc(p.author)+'</div>':'')
+            +'</div>'
+            +(p.pr_url?'<a href="'+esc(p.pr_url)+'" target="_blank" class="pr-url-link">View PR</a>':'')
+            +'<button onclick="unlinkPR('+p.id+')" style="background:none;border:none;cursor:pointer;color:var(--text-light);padding:2px 6px;font-size:16px;line-height:1" title="Remove">×</button>'
+            +'</div>';
+        }).join('')+'</div>'
+        : '<div style="font-size:13px;color:var(--text-light);padding:4px 0">No risky changes linked yet.</div>'
+      ),
+      '<div class="link-pr-form">',
+        '<input type="url" class="link-pr-input" id="prUrlInput" placeholder="Paste GitHub PR URL (e.g. https://github.com/org/repo/pull/42)">',
+        '<input type="text" class="link-pr-input" id="prTitleInput" placeholder="PR title (optional)" style="max-width:200px">',
+        '<button class="link-pr-btn" onclick="linkPR()">Link PR</button>',
+      '</div>',
+    '</div>',
+
+    // TAGS + RAW TEXT
+    (tags.length ? '<div style="margin-top:4px"><div class="tags-row">'+tags.map(function(t){return '<span class="tag">'+esc(t)+'</span>';}).join('')+'</div></div>' : ''),
+
+    // RAW TEXT COLLAPSIBLE
+    inc.raw_text ? [
+      '<div class="mem-card" style="margin-top:4px">',
+        '<div style="display:flex;align-items:center;justify-content:space-between">',
+          '<div style="font-size:12px;font-weight:600;color:var(--text-mid)">Original Incident Text</div>',
+          '<button id="rawToggleBtn" class="raw-toggle" onclick="toggleRaw()">Show raw text</button>',
+        '</div>',
+        '<div id="rawContent" class="raw-text-content">'+esc(inc.raw_text)+'</div>',
+      '</div>'
+    ].join('') : '',
+
+    '</div>' // end section-grid
+  ].join('');
+}
+
+function safe(val, def){
+  if(val === null || val === undefined) return def;
+  if(typeof val === 'string'){
+    try{ return JSON.parse(val); }catch(e){ return def; }
+  }
+  return val;
+}
+
+loadIncident();
+</script>
+</body>
+</html>
